@@ -91,7 +91,7 @@ class HomePage extends StatelessWidget {
             crossAxisCount: 2,
             crossAxisSpacing: 14,
             mainAxisSpacing: 14,
-            childAspectRatio: 0.82,
+            childAspectRatio: 0.94,
           )
         : SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: isTablet ? 320 : 340,
@@ -562,7 +562,7 @@ class _ModuleCardState extends State<_ModuleCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final p = widget.isMobile ? 14.0 : 22.0;
+    final p = widget.isMobile ? 16.0 : 22.0;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -572,26 +572,29 @@ class _ModuleCardState extends State<_ModuleCard> {
         duration: const Duration(milliseconds: 180),
         scale: hovering ? 1.02 : 1,
         child: InkWell(
-          borderRadius: BorderRadius.circular(widget.isMobile ? 20 : 28),
+          borderRadius: BorderRadius.circular(widget.isMobile ? 22 : 28),
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 220),
             padding: EdgeInsets.all(p),
             decoration: BoxDecoration(
               color: widget.active
-                  ? theme.colorScheme.primaryContainer
+                  ? Color.alphaBlend(
+                      theme.colorScheme.primary.withOpacity(.09),
+                      theme.colorScheme.surface,
+                    )
                   : theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(widget.isMobile ? 20 : 28),
+              borderRadius: BorderRadius.circular(widget.isMobile ? 22 : 28),
               border: Border.all(
                 color: widget.active
-                    ? theme.colorScheme.primary.withOpacity(.15)
-                    : theme.colorScheme.outline.withOpacity(.08),
+                    ? theme.colorScheme.primary.withOpacity(.22)
+                    : theme.colorScheme.outline.withOpacity(.35),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(hovering ? .08 : .04),
-                  blurRadius: hovering ? 30 : 18,
-                  offset: const Offset(0, 10),
+                  color: Colors.black.withOpacity(hovering ? .12 : .06),
+                  blurRadius: hovering ? 24 : 14,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
@@ -630,9 +633,7 @@ class _ModuleCardState extends State<_ModuleCard> {
                               : theme.textTheme.titleMedium)
                           ?.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: widget.active
-                                ? theme.colorScheme.onPrimaryContainer
-                                : theme.colorScheme.onSurface,
+                            color: theme.colorScheme.onSurface,
                           ),
                 ),
 
@@ -643,15 +644,14 @@ class _ModuleCardState extends State<_ModuleCard> {
                   Text(
                     widget.meta.description,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: widget.active
-                          ? theme.colorScheme.onPrimaryContainer.withOpacity(.7)
-                          : theme.colorScheme.onSurface.withOpacity(.65),
+                      color: theme.colorScheme.onSurface.withOpacity(.65),
                       height: 1.45,
                     ),
                     maxLines: 2,
                   ),
 
                 SizedBox(height: widget.isMobile ? 10 : 18),
+                const Spacer(),
 
                 // CTA
                 Row(

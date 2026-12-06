@@ -25,6 +25,9 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _notesCtrl;
 
+  /// Estado de expansión por bloque. Default: expandido solo si está vacío.
+  final Map<String, bool> _expanded = {};
+
   @override
   void initState() {
     super.initState();
@@ -42,26 +45,67 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
 
   String get _uid => context.read<AuthProvider>().user?.uid ?? '';
 
-  void _update(Routine r) {
-    setState(() => _routine = r);
+  bool _isExpanded(Block b) => _expanded[b.id] ?? b.exercises.isEmpty;
+
+  /// Actualiza la rutina y agenda el guardado con debounce.
+  /// [rebuild] = false para cambios de texto: el modelo se actualiza sin
+  /// reconstruir la página (los controllers de cada widget ya muestran
+  /// el texto); los cambios estructurales sí reconstruyen.
+  void _update(Routine r, {bool rebuild = true}) {
+    _routine = r;
     if (_uid.isNotEmpty) context.read<GymProvider>().scheduleSave(_uid, r);
+    if (rebuild && mounted) setState(() {});
   }
 
   void _addBlock() {
     final block = Block(id: _uuid.v4());
+    _expanded[block.id] = true;
     _update(_routine.copyWith(blocks: [..._routine.blocks, block]));
   }
 
-  void _updateBlock(Block updated) {
+  void _updateBlock(Block updated, {bool rebuild = true}) {
+    final prev = _routine.blocks.firstWhere(
+      (b) => b.id == updated.id,
+      orElse: () => updated,
+    );
     final list = _routine.blocks
         .map((b) => b.id == updated.id ? updated : b)
         .toList();
-    _update(_routine.copyWith(blocks: list));
+    // En sesión activa, un bloque recién completado se colapsa solo.
+    if (rebuild &&
+        updated.exercises.isNotEmpty &&
+        updated.exercises.every((e) => e.done) &&
+        !prev.exercises.every((e) => e.done) &&
+        context.read<GymProvider>().activeSessionFor(_routine.id) != null) {
+      _expanded[updated.id] = false;
+    }
+    _update(_routine.copyWith(blocks: list), rebuild: rebuild);
   }
 
   void _deleteBlock(String id) {
     final list = _routine.blocks.where((b) => b.id != id).toList();
     _update(_routine.copyWith(blocks: list));
+  }
+
+  void _onReorder(int oldIndex, int newIndex) {
+    final n = _routine.blocks.length;
+    // Items 0 (header) y n+1 (botón agregar) no son reordenables.
+    // onReorderItem ya ajusta newIndex por el item removido.
+    if (oldIndex == 0 || oldIndex == n + 1) return;
+    final oi = oldIndex - 1;
+    final ni = (newIndex - 1).clamp(0, n - 1);
+    if (ni == oi) return;
+    final blocks = [..._routine.blocks];
+    blocks.insert(ni, blocks.removeAt(oi));
+    _update(_routine.copyWith(blocks: blocks));
+  }
+
+  void _setAllExpanded(bool value) {
+    setState(() {
+      for (final b in _routine.blocks) {
+        _expanded[b.id] = value;
+      }
+    });
   }
 
   // ── Sesión ────────────────────────────────
@@ -86,6 +130,12 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
           return (active != null, active?.startedAt);
         });
 
+    final total = _routine.totalExercises;
+    final done = _routine.blocks.fold<int>(
+      0,
+      (sum, b) => sum + b.exercises.where((e) => e.done).length,
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -99,10 +149,12 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
             children: [
               // ── Barra de sesión fija ──
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                 child: _SessionBar(
                   active: sessionActive,
                   startedAt: sessionStartedAt,
+                  done: done,
+                  total: total,
                   onStart: () =>
                       context.read<GymProvider>().startRoutine(_uid, _routine),
                   onFinish: () =>
@@ -113,27 +165,52 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
 
               // ── Contenido scrolleable ──
               Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                child: ReorderableListView.builder(
+                  buildDefaultDragHandles: false,
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
                   // Encabezado (nombre + notas + título) + bloques + botón agregar.
                   itemCount: _routine.blocks.length + 2,
+                  onReorderItem: _onReorder,
                   itemBuilder: (context, index) {
-                    if (index == 0) return _buildHeader(theme);
+                    if (index == 0) {
+                      return KeyedSubtree(
+                        key: const ValueKey('header'),
+                        child: _buildHeader(theme),
+                      );
+                    }
 
                     if (index == _routine.blocks.length + 1) {
-                      return FilledButton.tonalIcon(
-                        onPressed: _addBlock,
-                        icon: const Icon(Icons.add),
-                        label: const Text('Agregar bloque'),
+                      return Padding(
+                        key: const ValueKey('add-block'),
+                        padding: const EdgeInsets.only(top: 4),
+                        child: OutlinedButton.icon(
+                          onPressed: _addBlock,
+                          icon: const Icon(Icons.add),
+                          label: const Text('Agregar bloque'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(52),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        ),
                       );
                     }
 
                     final block = _routine.blocks[index - 1];
-                    return BlockEditor(
+                    return RepaintBoundary(
                       key: ValueKey(block.id),
-                      block: block,
-                      onChanged: _updateBlock,
-                      onDelete: () => _deleteBlock(block.id),
+                      child: BlockEditor(
+                        block: block,
+                        expanded: _isExpanded(block),
+                        onToggleExpanded: () => setState(
+                          () => _expanded[block.id] = !_isExpanded(block),
+                        ),
+                        onChanged: _updateBlock,
+                        onSilentChanged: (b) => _updateBlock(b, rebuild: false),
+                        onDelete: () => _deleteBlock(block.id),
+                        dragIndex: index,
+                      ),
                     );
                   },
                 ),
@@ -153,7 +230,8 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
           controller: _nameCtrl,
           decoration: const InputDecoration(labelText: 'Nombre de la rutina'),
           style: theme.textTheme.titleLarge,
-          onChanged: (v) => _update(_routine.copyWith(name: v.trim())),
+          onChanged: (v) =>
+              _update(_routine.copyWith(name: v.trim()), rebuild: false),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -164,12 +242,30 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
           ),
           maxLines: 2,
           minLines: 1,
-          onChanged: (v) => _update(_routine.copyWith(notes: v)),
+          onChanged: (v) =>
+              _update(_routine.copyWith(notes: v), rebuild: false),
         ),
         const SizedBox(height: 24),
 
-        Text('Bloques', style: theme.textTheme.titleMedium),
-        const SizedBox(height: 12),
+        Row(
+          children: [
+            Text('Bloques', style: theme.textTheme.titleMedium),
+            const Spacer(),
+            if (_routine.blocks.isNotEmpty) ...[
+              IconButton(
+                icon: const Icon(Icons.unfold_more, size: 20),
+                tooltip: 'Expandir todo',
+                onPressed: () => _setAllExpanded(true),
+              ),
+              IconButton(
+                icon: const Icon(Icons.unfold_less, size: 20),
+                tooltip: 'Colapsar todo',
+                onPressed: () => _setAllExpanded(false),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 8),
 
         if (_routine.blocks.isEmpty)
           Padding(
@@ -193,6 +289,8 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
 class _SessionBar extends StatelessWidget {
   final bool active;
   final DateTime? startedAt;
+  final int done;
+  final int total;
   final VoidCallback onStart;
   final VoidCallback onFinish;
   final VoidCallback onUncheckAll;
@@ -200,6 +298,8 @@ class _SessionBar extends StatelessWidget {
   const _SessionBar({
     required this.active,
     required this.startedAt,
+    required this.done,
+    required this.total,
     required this.onStart,
     required this.onFinish,
     required this.onUncheckAll,
@@ -217,52 +317,79 @@ class _SessionBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: active
             ? theme.colorScheme.primaryContainer
-            : theme.colorScheme.surfaceVariant.withOpacity(0.4),
+            : theme.colorScheme.surfaceContainerHighest.withOpacity(0.4),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (active) ...[
-            // Chip compacto del cronómetro en su propia línea: el único
-            // widget que se reconstruye cada segundo (ver _ElapsedClock).
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.timer_outlined,
-                    size: 16,
-                    color: theme.colorScheme.onPrimaryContainer,
+          Row(
+            children: [
+              if (active) ...[
+                // Chip compacto del cronómetro: el único widget que se
+                // reconstruye cada segundo (ver _ElapsedClock).
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
                   ),
-                  const SizedBox(width: 6),
-                  _ElapsedClock(
-                    startedAt: startedAt!,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      color: theme.colorScheme.onPrimaryContainer,
-                    ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'En curso',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onPrimaryContainer.withOpacity(
-                        0.7,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.timer_outlined,
+                        size: 16,
+                        color: theme.colorScheme.onPrimaryContainer,
                       ),
-                    ),
+                      const SizedBox(width: 6),
+                      _ElapsedClock(
+                        startedAt: startedAt!,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          color: theme.colorScheme.onPrimaryContainer,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-          ],
+                ),
+                const SizedBox(width: 10),
+              ],
+              if (total > 0)
+                Expanded(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: done / total,
+                            minHeight: 6,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '$done/$total',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: active
+                              ? theme.colorScheme.onPrimaryContainer
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                const Spacer(),
+            ],
+          ),
+          const SizedBox(height: 10),
           Wrap(
             spacing: 8,
             runSpacing: 8,

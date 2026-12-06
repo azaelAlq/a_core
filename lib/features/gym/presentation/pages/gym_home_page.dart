@@ -17,6 +17,8 @@ class GymHomePage extends StatefulWidget {
 }
 
 class _GymHomePageState extends State<GymHomePage> {
+  bool _showArchived = false;
+
   @override
   void initState() {
     super.initState();
@@ -34,10 +36,22 @@ class _GymHomePageState extends State<GymHomePage> {
     final width = MediaQuery.of(context).size.width;
     final columns = width >= 1200 ? 3 : (width >= 700 ? 2 : 1);
     final isMobile = width < 700;
+    final routines = _showArchived ? gym.archivedRoutines : gym.activeRoutines;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Gym'),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_showArchived ? 'Rutinas archivadas' : 'Gym'),
+            Text(
+              _showArchived
+                  ? 'Restaura una rutina para volver a usarla'
+                  : 'Tu espacio de entrenamiento',
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w400),
+            ),
+          ],
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go(AppRoutes.home),
@@ -54,23 +68,39 @@ class _GymHomePageState extends State<GymHomePage> {
             onPressed: () => context.push(AppRoutes.gymHistory),
           ),
           IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: () => _createRoutine(uid),
+            icon: Badge(
+              isLabelVisible: gym.archivedRoutines.isNotEmpty,
+              label: Text('${gym.archivedRoutines.length}'),
+              child: Icon(
+                _showArchived
+                    ? Icons.unarchive_outlined
+                    : Icons.archive_outlined,
+              ),
+            ),
+            tooltip: _showArchived ? 'Ver rutinas activas' : 'Ver archivadas',
+            onPressed: () => setState(() => _showArchived = !_showArchived),
           ),
+          if (!_showArchived)
+            IconButton(
+              icon: const Icon(Icons.add),
+              tooltip: 'Nueva rutina',
+              onPressed: () => _createRoutine(uid),
+            ),
         ],
       ),
-      body: gym.routines.isEmpty
-          ? _EmptyState(onAdd: () => _createRoutine(uid))
+      body: routines.isEmpty
+          ? _showArchived
+                ? const _ArchivedEmptyState()
+                : _EmptyState(onAdd: () => _createRoutine(uid))
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1200),
                 child: columns == 1
                     ? ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-                        itemCount: gym.routines.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (context, i) =>
-                            _card(gym.routines[i], uid),
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
+                        itemCount: routines.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 16),
+                        itemBuilder: (context, i) => _card(routines[i], uid),
                       )
                     : GridView.builder(
                         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
@@ -78,15 +108,14 @@ class _GymHomePageState extends State<GymHomePage> {
                           crossAxisCount: columns,
                           crossAxisSpacing: 16,
                           mainAxisSpacing: 16,
-                          mainAxisExtent: 120,
+                          mainAxisExtent: 136,
                         ),
-                        itemCount: gym.routines.length,
-                        itemBuilder: (context, i) =>
-                            _card(gym.routines[i], uid),
+                        itemCount: routines.length,
+                        itemBuilder: (context, i) => _card(routines[i], uid),
                       ),
               ),
             ),
-      floatingActionButton: isMobile && gym.routines.isNotEmpty
+      floatingActionButton: !_showArchived && isMobile && routines.isNotEmpty
           ? FloatingActionButton(
               onPressed: () => _createRoutine(uid),
               child: const Icon(Icons.add),
@@ -98,7 +127,10 @@ class _GymHomePageState extends State<GymHomePage> {
   Widget _card(Routine routine, String uid) {
     return _RoutineCard(
       routine: routine,
+      sessionActive:
+          context.read<GymProvider>().activeSessionFor(routine.id) != null,
       onOpen: () => _openEditor(routine),
+      onArchive: () => _setArchived(uid, routine, !routine.isArchived),
       onDelete: () => _deleteRoutine(uid, routine),
     );
   }
@@ -150,6 +182,30 @@ class _GymHomePageState extends State<GymHomePage> {
     );
   }
 
+  Future<void> _setArchived(String uid, Routine routine, bool archived) async {
+    await context.read<GymProvider>().setRoutineArchived(
+      uid,
+      routine,
+      archived,
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(archived ? 'Rutina archivada' : 'Rutina restaurada'),
+          action: SnackBarAction(
+            label: 'Deshacer',
+            onPressed: () => context.read<GymProvider>().setRoutineArchived(
+              uid,
+              routine,
+              !archived,
+            ),
+          ),
+        ),
+      );
+  }
+
   Future<void> _deleteRoutine(String uid, Routine routine) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -177,14 +233,33 @@ class _GymHomePageState extends State<GymHomePage> {
 // ─────────────────────────────────────────────
 class _RoutineCard extends StatelessWidget {
   final Routine routine;
+  final bool sessionActive;
   final VoidCallback onOpen;
+  final VoidCallback onArchive;
   final VoidCallback onDelete;
 
   const _RoutineCard({
     required this.routine,
+    required this.sessionActive,
     required this.onOpen,
+    required this.onArchive,
     required this.onDelete,
   });
+
+  /// Paleta de acentos derivada del id, para distinguir rutinas de un
+  /// vistazo sin que el usuario tenga que configurar nada.
+  static const _accents = [
+    Color(0xFF7C4DFF),
+    Color(0xFF00BFA5),
+    Color(0xFFFF8A65),
+    Color(0xFF40C4FF),
+    Color(0xFFFFD740),
+    Color(0xFFF06292),
+    Color(0xFF69F0AE),
+    Color(0xFFFFAB40),
+  ];
+
+  Color get _accent => _accents[routine.id.hashCode.abs() % _accents.length];
 
   @override
   Widget build(BuildContext context) {
@@ -196,47 +271,172 @@ class _RoutineCard extends StatelessWidget {
 
     return Card(
       margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onOpen,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+        child: IntrinsicHeight(
           child: Row(
             children: [
-              Text(routine.emoji, style: const TextStyle(fontSize: 28)),
-              const SizedBox(width: 14),
+              // Franja de acento por rutina
+              Container(width: 4, color: _accent),
               Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      routine.name,
-                      style: theme.textTheme.titleSmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      summary,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withOpacity(0.55),
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _accent.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          routine.emoji,
+                          style: const TextStyle(fontSize: 24),
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              routine.name,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  summary,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurface
+                                        .withOpacity(0.62),
+                                  ),
+                                ),
+                                if (sessionActive) const _ActiveBadge(),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      PopupMenuButton<String>(
+                        tooltip: 'Opciones de rutina',
+                        icon: const Icon(Icons.more_vert),
+                        onSelected: (action) {
+                          if (action == 'archive') onArchive();
+                          if (action == 'delete') onDelete();
+                        },
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                            value: 'archive',
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(
+                                routine.isArchived
+                                    ? Icons.unarchive_outlined
+                                    : Icons.archive_outlined,
+                              ),
+                              title: Text(
+                                routine.isArchived ? 'Restaurar' : 'Archivar',
+                              ),
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: 'delete',
+                            child: ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(
+                                Icons.delete_outline,
+                                color: theme.colorScheme.error,
+                              ),
+                              title: Text(
+                                'Eliminar',
+                                style: TextStyle(
+                                  color: theme.colorScheme.error,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              IconButton(
-                icon: Icon(
-                  Icons.delete_outline,
-                  size: 20,
-                  color: theme.colorScheme.error,
-                ),
-                tooltip: 'Eliminar rutina',
-                onPressed: onDelete,
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActiveBadge extends StatelessWidget {
+  const _ActiveBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        'En curso',
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: scheme.onPrimaryContainer,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+class _ArchivedEmptyState extends StatelessWidget {
+  const _ArchivedEmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.archive_outlined,
+              size: 48,
+              color: theme.colorScheme.onSurface.withOpacity(0.35),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No tienes rutinas archivadas',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Archiva las que no uses por ahora; podrás restaurarlas aquí.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurface.withOpacity(0.55),
+              ),
+            ),
+          ],
         ),
       ),
     );

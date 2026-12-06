@@ -38,13 +38,13 @@ abstract class AppColors {
   static const lightOnSurfaceHint = Color(0xFF888780);
 
   // ── Tema Oscuro ───────────────────────────────
-  static const darkBackground = Color.fromARGB(255, 24, 24, 18);
-  static const darkSurface = Color(0xFF1E1E1C);
-  static const darkSurfaceVariant = Color(0xFF2A2A28);
-  static const darkOutline = Color(0xFF3A3A37);
-  static const darkOutlineVariant = Color(0xFF5F5E5A);
-  static const darkOnBackground = Color(0xFFF1EFE8);
-  static const darkOnSurface = Color(0xFFF1EFE8);
-  static const darkOnSurfaceMuted = Color(0xFFB4B2A9);
-  static const darkOnSurfaceHint = Color(0xFF5F5E5A);
+  static const darkBackground = Color(0xFF141512);
+  static const darkSurface = Color(0xFF1D1F1B);
+  static const darkSurfaceVariant = Color(0xFF292B26);
+  static const darkOutline = Color(0xFF353830);
+  static const darkOutlineVariant = Color(0xFF5F6258);
+  static const darkOnBackground = Color(0xFFF3F2EC);
+  static const darkOnSurface = Color(0xFFF3F2EC);
+  static const darkOnSurfaceMuted = Color(0xFFB8BAB0);
+  static const darkOnSurfaceHint = Color(0xFF85887D);
 }

@@ -27,15 +27,13 @@ class GymService {
       _db.collection('users').doc(uid).collection('gym_notes');
 
   Stream<List<Routine>> watchRoutines(String uid) {
-    return _routines(uid).where('isArchived', isEqualTo: false).snapshots().map(
-      (s) {
-        final list = s.docs
-            .map<Routine>((d) => GymRoutineModel.fromFirestore(d))
-            .toList();
-        list.sort((a, b) => a.createdAt.compareTo(b.createdAt));
-        return list;
-      },
-    );
+    return _routines(uid).snapshots().map((s) {
+      final list = s.docs
+          .map<Routine>((d) => GymRoutineModel.fromFirestore(d))
+          .toList();
+      list.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      return list;
+    });
   }
 
   Future<Routine> createRoutine(String uid, {required String name}) async {

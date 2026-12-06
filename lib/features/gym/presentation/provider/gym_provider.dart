@@ -24,6 +24,10 @@ class GymProvider extends ChangeNotifier {
   Timer? _saveTimer;
 
   List<Routine> get routines => _routines;
+  List<Routine> get activeRoutines =>
+      _routines.where((routine) => !routine.isArchived).toList();
+  List<Routine> get archivedRoutines =>
+      _routines.where((routine) => routine.isArchived).toList();
   List<GymSession> get sessions => _sessions;
   List<RunActivity> get runs => _runs;
   List<TrainingNote> get notes => _notes;
@@ -94,6 +98,15 @@ class GymProvider extends ChangeNotifier {
     _saveTimer = Timer(const Duration(milliseconds: 500), () {
       updateRoutine(userId, routine);
     });
+  }
+
+  Future<void> setRoutineArchived(
+    String userId,
+    Routine routine,
+    bool archived,
+  ) async {
+    _saveTimer?.cancel();
+    await updateRoutine(userId, routine.copyWith(isArchived: archived));
   }
 
   Future<void> deleteRoutine(String userId, String routineId) async {
