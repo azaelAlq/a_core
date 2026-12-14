@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import '../../domain/entities/habit.dart';
 import '../provider/logros_provider.dart';
 
@@ -110,6 +111,8 @@ class _LogHabitSheetState extends State<LogHabitSheet> {
           const SizedBox(height: 12),
           TextField(
             controller: _noteCtrl,
+            spellCheckConfiguration: AppSpellCheck.configuration,
+            contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
             decoration: const InputDecoration(labelText: 'Nota (opcional)'),
           ),
           const SizedBox(height: 24),

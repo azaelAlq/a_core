@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart'; // agrega google_fonts al pubspec
 
 import 'package:a_core/core/routes/app_router.dart';
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import 'package:a_core/features/auth/presentation/provider/auth_provider.dart';
 import 'package:a_core/features/libretas/domain/entities/libreta.dart';
 import 'package:a_core/features/libretas/domain/entities/pagina.dart';
@@ -67,6 +68,8 @@ class _LibretaDetallePageState extends State<LibretaDetallePage> {
         content: TextField(
           controller: ctrl,
           autofocus: true,
+          spellCheckConfiguration: AppSpellCheck.configuration,
+          contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
           decoration: const InputDecoration(labelText: 'Título'),
           onSubmitted: (_) => Navigator.pop(ctx, true),
         ),
@@ -680,7 +683,12 @@ class _PageActionsSheet extends StatelessWidget {
                 context: context,
                 builder: (ctx) => AlertDialog(
                   title: const Text('Renombrar'),
-                  content: TextField(controller: ctrl, autofocus: true),
+                  content: TextField(
+                    controller: ctrl,
+                    autofocus: true,
+                    spellCheckConfiguration: AppSpellCheck.configuration,
+                    contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
+                  ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),

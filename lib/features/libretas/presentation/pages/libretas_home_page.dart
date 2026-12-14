@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import 'package:a_core/core/routes/app_router.dart';
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import 'package:a_core/features/auth/presentation/provider/auth_provider.dart';
 import 'package:a_core/features/libretas/domain/entities/libreta.dart';
 import 'package:a_core/features/libretas/presentation/provider/libretas_provider.dart';
@@ -429,6 +430,8 @@ class _CreateSheetState extends State<_CreateSheet> {
             TextField(
               controller: _tituloCtrl,
               autofocus: true,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: InputDecoration(
                 labelText: 'Título',
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -437,6 +440,8 @@ class _CreateSheetState extends State<_CreateSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _descCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: InputDecoration(
                 labelText: 'Descripción (opcional)',
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),

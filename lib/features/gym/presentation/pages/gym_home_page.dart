@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'package:a_core/core/routes/app_router.dart';
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import 'package:a_core/features/auth/presentation/provider/auth_provider.dart';
 
 import '../../domain/entities/routine.dart';
@@ -144,6 +145,8 @@ class _GymHomePageState extends State<GymHomePage> {
         content: TextField(
           controller: nameCtrl,
           autofocus: true,
+          spellCheckConfiguration: AppSpellCheck.configuration,
+          contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
           decoration: const InputDecoration(
             labelText: 'Nombre',
             hintText: 'Ej. Pierna · Lunes',

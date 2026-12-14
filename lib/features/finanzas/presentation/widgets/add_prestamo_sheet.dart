@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import 'package:a_core/features/finanzas/domain/entities/cuenta.dart';
 import 'package:a_core/features/finanzas/presentation/provider/finanzas_provider.dart';
 
@@ -76,6 +77,8 @@ class _AddPrestamoSheetState extends State<AddPrestamoSheet> {
             const SizedBox(height: 20),
             TextField(
               controller: _deudorCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(
                 labelText: 'Nombre del deudor *',
                 prefixIcon: Icon(Icons.person_outline),
@@ -102,6 +105,8 @@ class _AddPrestamoSheetState extends State<AddPrestamoSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _conceptoCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(
                 labelText: 'Concepto / Para qué',
                 prefixIcon: Icon(Icons.notes),
@@ -227,6 +232,8 @@ class _AddUsoCreditoSheetState extends State<AddUsoCreditoSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _personaCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(
                 labelText: '¿Quién usó la tarjeta? *',
                 prefixIcon: Icon(Icons.person_outline),
@@ -235,6 +242,8 @@ class _AddUsoCreditoSheetState extends State<AddUsoCreditoSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _conceptoCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(
                 labelText: '¿Para qué? *',
                 prefixIcon: Icon(Icons.shopping_bag_outlined),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import 'package:a_core/features/auth/presentation/provider/auth_provider.dart';
 import 'package:a_core/features/diario/domain/entities/diary_entry.dart';
 import 'package:a_core/features/diario/domain/entities/diary_template.dart';
@@ -189,6 +190,8 @@ class _DiaryEntryPageState extends State<DiaryEntryPage> {
           theme,
           TextFormField(
             controller: _customControllers[f.id],
+            spellCheckConfiguration: AppSpellCheck.configuration,
+            contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
             decoration: _fieldDecoration('${f.label}${f.required ? ' *' : ''}'),
             validator: f.required
                 ? (v) => (v == null || v.isEmpty) ? 'Campo requerido' : null
@@ -202,6 +205,8 @@ class _DiaryEntryPageState extends State<DiaryEntryPage> {
           TextFormField(
             controller: _customControllers[f.id],
             maxLines: 4,
+            spellCheckConfiguration: AppSpellCheck.configuration,
+            contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
             decoration: _fieldDecoration('${f.label}${f.required ? ' *' : ''}'),
             validator: f.required
                 ? (v) => (v == null || v.isEmpty) ? 'Campo requerido' : null
@@ -385,6 +390,8 @@ class _DiaryEntryPageState extends State<DiaryEntryPage> {
           // ── Título ────────────────────────────────────
           TextFormField(
             controller: _titleCtrl,
+            spellCheckConfiguration: AppSpellCheck.configuration,
+            contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
             style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             decoration: InputDecoration(
               hintText: 'Título de tu entrada...',
@@ -404,6 +411,8 @@ class _DiaryEntryPageState extends State<DiaryEntryPage> {
           // ── Contenido ─────────────────────────────────
           TextFormField(
             controller: _contentCtrl,
+            spellCheckConfiguration: AppSpellCheck.configuration,
+            contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
             style: theme.textTheme.bodyMedium?.copyWith(height: 1.7),
             maxLines: null,
             minLines: 5,
@@ -433,6 +442,8 @@ class _DiaryEntryPageState extends State<DiaryEntryPage> {
               Expanded(
                 child: TextField(
                   controller: _tagCtrl,
+                  spellCheckConfiguration: AppSpellCheck.configuration,
+                  contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
                   style: theme.textTheme.bodySmall,
                   decoration: const InputDecoration(
                     hintText: 'Nueva etiqueta y presiona Enter…',

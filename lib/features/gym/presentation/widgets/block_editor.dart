@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import '../../domain/entities/routine.dart';
 import 'exercise_card.dart';
 
@@ -178,6 +179,8 @@ class _BlockEditorState extends State<BlockEditor> {
                   child: expanded
                       ? TextField(
                           controller: _labelCtrl,
+                          spellCheckConfiguration: AppSpellCheck.configuration,
+                          contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
                           decoration: const InputDecoration(
                             hintText: 'Etiqueta (ej. Bloque A)',
                             isDense: true,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import '../../domain/entities/training_note.dart';
 
 /// Bottom sheet para crear o editar una [TrainingNote].
@@ -118,6 +119,8 @@ class _AddNoteSheetState extends State<AddNoteSheet> {
             TextField(
               controller: _textCtrl,
               autofocus: !_isEditing,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(
                 labelText: 'Nota',
                 hintText: '¿Cómo fue el entrenamiento?',

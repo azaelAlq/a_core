@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import 'package:a_core/features/auth/presentation/provider/auth_provider.dart';
 import 'package:a_core/features/diario/domain/entities/diary_template.dart';
 import 'package:a_core/features/diario/presentation/provider/diary_provider.dart';
@@ -451,6 +452,8 @@ class _CreateTemplateSheetState extends State<_CreateTemplateSheet> {
 
               TextField(
                 controller: _nameCtrl,
+                spellCheckConfiguration: AppSpellCheck.configuration,
+                contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
                 decoration: _inputDecoration(context, 'Nombre de la plantilla *'),
               ),
 
@@ -459,6 +462,8 @@ class _CreateTemplateSheetState extends State<_CreateTemplateSheet> {
               TextField(
                 controller: _descCtrl,
                 maxLines: 3,
+                spellCheckConfiguration: AppSpellCheck.configuration,
+                contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
                 decoration: _inputDecoration(context, 'Descripción'),
               ),
 
@@ -660,6 +665,8 @@ class _AddFieldDialogState extends State<_AddFieldDialog> {
 
             TextField(
               controller: _labelCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: InputDecoration(
                 labelText: 'Nombre del campo',
                 filled: true,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:a_core/core/spell_check/app_spell_check.dart';
+
 class AppTextField extends StatefulWidget {
   final String label;
   final String? hint;
@@ -45,6 +47,10 @@ class _AppTextFieldState extends State<AppTextField> {
       onEditingComplete: widget.onEditingComplete,
       validator: widget.validator,
       autofillHints: widget.autofillHints, // <-- pásalo aquí
+      spellCheckConfiguration: widget.obscure
+          ? const SpellCheckConfiguration.disabled()
+          : AppSpellCheck.configuration,
+      contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
       style: theme.textTheme.bodyLarge,
       decoration: InputDecoration(
         labelText: widget.label,

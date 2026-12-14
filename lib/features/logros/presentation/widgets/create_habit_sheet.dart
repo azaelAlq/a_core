@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import '../../domain/entities/habit.dart';
 import '../provider/logros_provider.dart';
 
@@ -98,11 +99,15 @@ class _CreateHabitSheetState extends State<CreateHabitSheet> {
 
             TextField(
               controller: _nameCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(labelText: 'Nombre *'),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _descCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(labelText: 'Descripción'),
             ),
             const SizedBox(height: 16),
@@ -153,6 +158,8 @@ class _CreateHabitSheetState extends State<CreateHabitSheet> {
                     Expanded(
                       child: TextField(
                         controller: _unitCtrl,
+                        spellCheckConfiguration: AppSpellCheck.configuration,
+                        contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
                         decoration: const InputDecoration(labelText: 'Unidad'),
                       ),
                     ),

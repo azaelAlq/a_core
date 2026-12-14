@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import '../../domain/entities/system.dart';
 import '../provider/sistemas_provider.dart';
 
@@ -154,6 +155,8 @@ class _CreateSystemSheetState extends State<CreateSystemSheet> {
 
             TextField(
               controller: _nameCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(
                 labelText: 'Nombre del sistema *',
                 hintText: 'Ej. Entrenar mi cuerpo',
@@ -162,6 +165,8 @@ class _CreateSystemSheetState extends State<CreateSystemSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _identityCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(
                 labelText: 'Identidad',
                 hintText: 'Quiero ser una persona que...',
@@ -172,6 +177,8 @@ class _CreateSystemSheetState extends State<CreateSystemSheet> {
             _LawLabel(number: '1', title: 'Hazlo obvio · Señal', theme: theme),
             TextField(
               controller: _cueCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(hintText: 'Cuándo y dónde lo haré'),
             ),
             const SizedBox(height: 16),
@@ -179,6 +186,8 @@ class _CreateSystemSheetState extends State<CreateSystemSheet> {
             _LawLabel(number: '2', title: 'Hazlo atractivo · Motivación', theme: theme),
             TextField(
               controller: _cravingCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(hintText: 'Por qué me importa'),
             ),
             const SizedBox(height: 16),
@@ -186,6 +195,8 @@ class _CreateSystemSheetState extends State<CreateSystemSheet> {
             _LawLabel(number: '3', title: 'Hazlo fácil · Acción *', theme: theme),
             TextField(
               controller: _actionCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(hintText: 'La versión de 2 minutos'),
             ),
             const SizedBox(height: 16),
@@ -193,6 +204,8 @@ class _CreateSystemSheetState extends State<CreateSystemSheet> {
             _LawLabel(number: '4', title: 'Hazlo satisfactorio · Recompensa', theme: theme),
             TextField(
               controller: _rewardCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(hintText: 'Cómo lo celebro'),
             ),
             const SizedBox(height: 20),

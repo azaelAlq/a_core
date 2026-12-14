@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import 'package:a_core/features/finanzas/domain/entities/cuenta.dart';
 import 'package:a_core/features/finanzas/domain/entities/movimiento.dart';
 import 'package:a_core/features/finanzas/presentation/provider/finanzas_provider.dart';
@@ -99,11 +100,15 @@ class _AddCuentaSheetState extends State<AddCuentaSheet> {
 
             TextField(
               controller: _nombreCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(labelText: 'Nombre *'),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _bancoCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(labelText: 'Banco / Institución'),
             ),
             const SizedBox(height: 12),
@@ -262,11 +267,15 @@ class _AddMovimientoSheetState extends State<AddMovimientoSheet> {
           const SizedBox(height: 12),
           TextField(
             controller: _conceptoCtrl,
+            spellCheckConfiguration: AppSpellCheck.configuration,
+            contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
             decoration: const InputDecoration(labelText: 'Concepto *'),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _notasCtrl,
+            spellCheckConfiguration: AppSpellCheck.configuration,
+            contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
             decoration: const InputDecoration(labelText: 'Notas'),
           ),
           const SizedBox(height: 24),

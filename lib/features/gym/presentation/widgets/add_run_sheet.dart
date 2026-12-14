@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import '../../domain/entities/run_activity.dart';
 import 'run_formats.dart';
 
@@ -243,6 +244,8 @@ class _AddRunSheetState extends State<AddRunSheet> {
               const SizedBox(height: 12),
               TextField(
                 controller: _customActivityCtrl,
+                spellCheckConfiguration: AppSpellCheck.configuration,
+                contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
                 decoration: const InputDecoration(
                   labelText: 'Nombre de la actividad',
                   hintText: 'Ej. Natación',
@@ -391,6 +394,8 @@ class _AddRunSheetState extends State<AddRunSheet> {
             // ── Notas ──
             TextField(
               controller: _notesCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(
                 labelText: 'Notas',
                 hintText: 'Sensaciones, clima, ruta…',

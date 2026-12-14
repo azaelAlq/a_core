@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import 'package:a_core/features/gastos/domain/entities/registro.dart';
 import 'package:a_core/features/gastos/presentation/provider/gastos_provider.dart';
 
@@ -73,6 +74,8 @@ class _AddRegistroSheetState extends State<AddRegistroSheet> {
           TextField(
             controller: _nombreCtrl,
             textCapitalization: TextCapitalization.sentences,
+            spellCheckConfiguration: AppSpellCheck.configuration,
+            contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
             decoration: const InputDecoration(labelText: 'Nombre *'),
           ),
           const SizedBox(height: 12),

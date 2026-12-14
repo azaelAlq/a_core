@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import 'package:a_core/features/auth/presentation/provider/auth_provider.dart';
 import 'package:a_core/features/finanzas/domain/entities/prestamo.dart';
 import 'package:a_core/features/finanzas/domain/entities/uso_credito.dart';
@@ -177,6 +178,8 @@ class _PrestamosTab extends StatelessWidget {
             const SizedBox(height: 8),
             TextField(
               controller: notaCtrl,
+              spellCheckConfiguration: AppSpellCheck.configuration,
+              contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
               decoration: const InputDecoration(labelText: 'Nota (opcional)'),
             ),
           ],

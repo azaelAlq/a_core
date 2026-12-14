@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import '../../domain/entities/routine.dart';
 
 class ExerciseCard extends StatefulWidget {
@@ -151,6 +152,8 @@ class _ExerciseCardState extends State<ExerciseCard> {
               Expanded(
                 child: TextField(
                   controller: _nameCtrl,
+                  spellCheckConfiguration: AppSpellCheck.configuration,
+                  contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
                   decoration: const InputDecoration(
                     hintText: 'Nombre del ejercicio',
                     isDense: true,
@@ -278,6 +281,8 @@ class _ExerciseCardState extends State<ExerciseCard> {
                 const SizedBox(height: 4),
                 TextField(
                   controller: _notesCtrl,
+                  spellCheckConfiguration: AppSpellCheck.configuration,
+                  contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
                   decoration: const InputDecoration(
                     hintText: 'Notas (opcional)',
                     isDense: true,

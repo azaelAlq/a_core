@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import 'package:a_core/features/auth/presentation/provider/auth_provider.dart';
 
 import '../../domain/entities/routine.dart';
@@ -228,6 +229,8 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
       children: [
         TextField(
           controller: _nameCtrl,
+          spellCheckConfiguration: AppSpellCheck.configuration,
+          contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
           decoration: const InputDecoration(labelText: 'Nombre de la rutina'),
           style: theme.textTheme.titleLarge,
           onChanged: (v) =>
@@ -236,6 +239,8 @@ class _RoutineEditorPageState extends State<RoutineEditorPage> {
         const SizedBox(height: 12),
         TextField(
           controller: _notesCtrl,
+          spellCheckConfiguration: AppSpellCheck.configuration,
+          contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
           decoration: const InputDecoration(
             labelText: 'Notas',
             hintText: 'Calentamiento, indicaciones generales…',

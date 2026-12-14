@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:a_core/core/spell_check/app_spell_check.dart';
 import 'package:a_core/features/libretas/presentation/widgets/block.dart';
 
 class BlockContent extends StatelessWidget {
@@ -78,6 +79,8 @@ class BlockContent extends StatelessWidget {
         maxLines: null,
         keyboardType: TextInputType.multiline,
         textInputAction: TextInputAction.newline,
+        spellCheckConfiguration: AppSpellCheck.configuration,
+        contextMenuBuilder: AppSpellCheck.contextMenuBuilder,
         inputFormatters: [NewlineInterceptor(onEnter: onEnter)],
         style: style,
         decoration: InputDecoration(
